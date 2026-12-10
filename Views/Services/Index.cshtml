@@ -1,0 +1,50 @@
+@model IEnumerable<VeterinerKlinikTakip.Models.Service>
+
+@{
+    ViewData["Title"] = "Hizmetler";
+}
+
+<h1>Hizmetler</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Yeni hizmet ekle</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Hizmet adı</th>
+            <th>Açıklama</th>
+            <th>Süre (dakika)</th>
+            <th>Ücret (TL)</th>
+            <th>Aktif</th>
+            <th>İşlemler</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!Model.Any())
+        {
+            <tr>
+                <td colspan="6" class="text-center">Henüz hizmet kaydı bulunmuyor.</td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Name</td>
+                    <td>@(string.IsNullOrWhiteSpace(item.Description) ? "—" : item.Description)</td>
+                    <td>@item.DurationMinutes</td>
+                    <td>@item.Price.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("tr-TR"))</td>
+                    <td>@Html.DisplayFor(modelItem => item.IsActive)</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.Id">Düzenle</a> |
+                        <a asp-action="Details" asp-route-id="@item.Id">Detay</a> |
+                        <a asp-action="Delete" asp-route-id="@item.Id">Sil</a>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
