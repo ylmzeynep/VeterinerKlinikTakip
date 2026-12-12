@@ -1,0 +1,58 @@
+@model VeterinerKlinikTakip.Models.Appointment
+
+@{
+    ViewData["Title"] = "Randevu Oluştur";
+}
+
+<h1>Randevu Oluştur</h1>
+
+<h4>Randevu Bilgileri</h4>
+<hr />
+
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <div class="form-group mb-3">
+                <label asp-for="PetId" class="control-label"></label>
+                <select asp-for="PetId" class="form-control" asp-items="ViewBag.PetId">
+                    <option value="">Hayvan seçiniz</option>
+                </select>
+                <span asp-validation-for="PetId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="VeterinarianId" class="control-label"></label>
+                <select asp-for="VeterinarianId" class="form-control" asp-items="ViewBag.VeterinarianId">
+                    <option value="">Veteriner seçiniz</option>
+                </select>
+                <span asp-validation-for="VeterinarianId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="ServiceId" class="control-label"></label>
+                <select asp-for="ServiceId" class="form-control" asp-items="ViewBag.ServiceId">
+                    <option value="">Hizmet seçiniz</option>
+                </select>
+                <span asp-validation-for="ServiceId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="AppointmentDate" class="control-label"></label>
+                <input asp-for="AppointmentDate" class="form-control" type="datetime-local" />
+                <span asp-validation-for="AppointmentDate" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Randevu oluştur</button>
+        </form>
+    </div>
+</div>
+
+<div class="mt-3">
+    <a asp-action="Index">Randevulara dön</a>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

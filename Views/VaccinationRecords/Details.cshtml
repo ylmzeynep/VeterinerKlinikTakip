@@ -1,0 +1,61 @@
+@model VeterinerKlinikTakip.Models.VaccinationRecord
+
+@{
+    ViewData["Title"] = "Aşı Kaydı Detayları";
+}
+
+<h1>Aşı Kaydı Detayları</h1>
+
+<div>
+    <h4>Aşı Bilgileri</h4>
+    <hr />
+
+    <dl class="row">
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Pet)
+        </dt>
+        <dd class="col-sm-9">
+            @Model.Pet.Name
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.VaccineName)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.VaccineName)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.AdministeredOn)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.AdministeredOn)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.NextDueDate)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.NextDueDate)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Veterinarian)
+        </dt>
+        <dd class="col-sm-9">
+            @(Model.Veterinarian?.FullName ?? "Belirtilmedi")
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Notes)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Notes)
+        </dd>
+    </dl>
+</div>
+
+<div>
+    <a asp-action="Edit" asp-route-id="@Model?.Id">Düzenle</a> |
+    <a asp-action="Index">Aşı kayıtlarına dön</a>
+</div>

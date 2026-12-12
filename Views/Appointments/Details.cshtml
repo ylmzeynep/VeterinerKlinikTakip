@@ -1,0 +1,55 @@
+@model VeterinerKlinikTakip.Models.Appointment
+
+@{
+    ViewData["Title"] = "Randevu Detayları";
+}
+
+<h1>Randevu Detayları</h1>
+
+<div>
+    <h4>Randevu Bilgileri</h4>
+    <hr />
+
+    <dl class="row">
+        <dt class="col-sm-3">Hayvan</dt>
+        <dd class="col-sm-9">@Model.Pet.Name</dd>
+
+        <dt class="col-sm-3">Veteriner</dt>
+        <dd class="col-sm-9">@Model.Veterinarian.FullName</dd>
+
+        <dt class="col-sm-3">Hizmet</dt>
+        <dd class="col-sm-9">@Model.Service.Name</dd>
+
+        <dt class="col-sm-3">Süre</dt>
+        <dd class="col-sm-9">@Model.Service.DurationMinutes dakika</dd>
+
+        <dt class="col-sm-3">Ücret</dt>
+        <dd class="col-sm-9">@Model.Service.Price.ToString("N2") TL</dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.AppointmentDate)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.AppointmentDate)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Status)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Status)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Notes)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Notes)
+        </dd>
+    </dl>
+</div>
+
+<div>
+    <a asp-action="Edit" asp-route-id="@Model?.Id">Düzenle</a> |
+    <a asp-action="Index">Randevulara dön</a>
+</div>

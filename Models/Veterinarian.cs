@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace VeterinerKlinikTakip.Models;
 
@@ -15,6 +16,10 @@ public class Veterinarian
     [StringLength(100, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]
     [Display(Name = "Soyad")]
     public string LastName { get; set; } = string.Empty;
+
+    [NotMapped]
+    [Display(Name = "Ad Soyad")]
+    public string FullName => $"{FirstName} {LastName}";
 
     [Required(ErrorMessage = "{0} alanı zorunludur.")]
     [StringLength(100, ErrorMessage = "{0} en fazla {1} karakter olabilir.")]

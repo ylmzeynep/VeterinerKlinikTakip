@@ -1,0 +1,55 @@
+@using System.Linq
+@model IEnumerable<VeterinerKlinikTakip.Models.Appointment>
+
+@{
+    ViewData["Title"] = "Randevular";
+}
+
+<h1>Randevular</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">Yeni randevu oluştur</a>
+</p>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Hayvan</th>
+            <th>Veteriner</th>
+            <th>Hizmet</th>
+            <th>Süre (dakika)</th>
+            <th>Ücret</th>
+            <th>Randevu tarihi ve saati</th>
+            <th>Durum</th>
+            <th>İşlemler</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (!Model.Any())
+        {
+            <tr>
+                <td colspan="8" class="text-center">Henüz randevu kaydı bulunmuyor.</td>
+            </tr>
+        }
+        else
+        {
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Pet.Name</td>
+                    <td>@item.Veterinarian.FullName</td>
+                    <td>@item.Service.Name</td>
+                    <td>@item.Service.DurationMinutes</td>
+                    <td>@item.Service.Price.ToString("N2") TL</td>
+                    <td>@item.AppointmentDate.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@item.Status</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.Id">Düzenle</a> |
+                        <a asp-action="Details" asp-route-id="@item.Id">Detaylar</a> |
+                        <a asp-action="Delete" asp-route-id="@item.Id">Sil</a>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

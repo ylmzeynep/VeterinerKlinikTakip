@@ -1,0 +1,66 @@
+@model VeterinerKlinikTakip.Models.Pet
+
+@{
+    ViewData["Title"] = "Hayvan Detayları";
+}
+
+<h1>Hayvan Detayları</h1>
+
+<div>
+    <h4>Hayvan Bilgileri</h4>
+    <hr />
+
+    <dl class="row">
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Name)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Name)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Species)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Species)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Breed)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Breed)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.WeightKg)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.WeightKg)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.DateOfBirth)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.DateOfBirth)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Gender)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Gender)
+        </dd>
+
+        <dt class="col-sm-3">Hayvan sahibi</dt>
+        <dd class="col-sm-9">
+            @Model.Owner?.Email
+        </dd>
+    </dl>
+</div>
+
+<div>
+    <a asp-action="Edit" asp-route-id="@Model?.Id">Düzenle</a> |
+    <a asp-action="Index">Hayvan listesine dön</a>
+</div>

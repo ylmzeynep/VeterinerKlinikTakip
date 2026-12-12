@@ -1,0 +1,70 @@
+@model VeterinerKlinikTakip.Models.Pet
+
+@{
+    ViewData["Title"] = "Hayvanı Sil";
+}
+
+<h1>Hayvanı Sil</h1>
+
+<h3>Bu hayvan kaydını silmek istediğinizden emin misiniz?</h3>
+
+<div>
+    <h4>Hayvan Bilgileri</h4>
+    <hr />
+
+    <dl class="row">
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Name)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Name)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Species)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Species)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Breed)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Breed)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.WeightKg)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.WeightKg)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.DateOfBirth)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.DateOfBirth)
+        </dd>
+
+        <dt class="col-sm-3">
+            @Html.DisplayNameFor(model => model.Gender)
+        </dt>
+        <dd class="col-sm-9">
+            @Html.DisplayFor(model => model.Gender)
+        </dd>
+
+        <dt class="col-sm-3">Hayvan sahibi</dt>
+        <dd class="col-sm-9">
+            @Model.Owner?.Email
+        </dd>
+    </dl>
+
+    <form asp-action="Delete">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-danger">Sil</button>
+        |
+        <a asp-action="Index">Hayvan listesine dön</a>
+    </form>
+</div>
