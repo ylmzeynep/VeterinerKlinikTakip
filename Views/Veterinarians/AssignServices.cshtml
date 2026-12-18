@@ -1,0 +1,49 @@
+@model VeterinerKlinikTakip.Models.Veterinarian
+
+@{
+    ViewData["Title"] = "Hizmet Ata";
+
+    var services = ViewData["AvailableServices"]
+        as IEnumerable<VeterinerKlinikTakip.Models.Service>
+        ?? Enumerable.Empty<VeterinerKlinikTakip.Models.Service>();
+}
+
+<h1>Hekime Hizmet Ata</h1>
+
+<h4>@Model.FullName</h4>
+<hr />
+
+<form asp-action="AssignServices"
+        asp-route-id="@Model.Id"
+        method="post">
+
+    @if (!services.Any())
+    {
+        <p>Kliniğe bağlı aktif hizmet bulunamadı.</p>
+    }
+
+    @foreach (var service in services)
+    {
+        <div class="form-check mb-3">
+            <input type="checkbox"
+                    class="form-check-input"
+                    name="serviceIds"
+                    value="@service.Id"
+                    id="service_@service.Id"
+                    checked="@Model.Services.Any(s => s.Id == service.Id)" />
+
+            <label class="form-check-label"
+                    for="service_@service.Id">
+                @service.Name · @service.DurationMinutes dk
+            </label>
+        </div>
+    }
+
+    <button type="submit" class="btn btn-primary">
+        Hizmetleri kaydet
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Geri dön
+    </a>
+</form>

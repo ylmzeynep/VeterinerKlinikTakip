@@ -1,0 +1,101 @@
+@model VeterinerKlinikTakip.ViewModels.ClinicFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label"></label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Address" class="form-label"></label>
+    <textarea asp-for="Address" class="form-control"></textarea>
+    <span asp-validation-for="Address" class="text-danger"></span>
+</div>
+
+<div class="mb-3">
+    <label asp-for="PhoneNumber" class="form-label"></label>
+    <input asp-for="PhoneNumber" class="form-control" />
+    <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+</div>
+
+<div class="form-check mb-4">
+    <input asp-for="IsActive" class="form-check-input" />
+    <label asp-for="IsActive" class="form-check-label"></label>
+</div>
+
+<h4>Haftalık çalışma saatleri</h4>
+
+@{
+    var dayNames = new Dictionary<DayOfWeek, string>
+    {
+        { DayOfWeek.Monday, "Pazartesi" },
+        { DayOfWeek.Tuesday, "Salı" },
+        { DayOfWeek.Wednesday, "Çarşamba" },
+        { DayOfWeek.Thursday, "Perşembe" },
+        { DayOfWeek.Friday, "Cuma" },
+        { DayOfWeek.Saturday, "Cumartesi" },
+        { DayOfWeek.Sunday, "Pazar" }
+    };
+}
+
+<div class="table-responsive">
+    <table class="table table-bordered align-middle">
+        <thead>
+            <tr>
+                <th>Gün</th>
+                <th>Kapalı</th>
+                <th>Sabah başlangıç</th>
+                <th>Sabah bitiş</th>
+                <th>Öğleden sonra başlangıç</th>
+                <th>Öğleden sonra bitiş</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Model.WorkingHours.Count; i++)
+            {
+                <tr>
+                    <td>
+                        @dayNames[Model.WorkingHours[i].DayOfWeek]
+                        <input type="hidden"
+                               asp-for="WorkingHours[i].DayOfWeek" />
+                    </td>
+
+                    <td>
+                        <input asp-for="WorkingHours[i].IsClosed"
+                               class="form-check-input" />
+                    </td>
+
+                    <td>
+                        <input asp-for="WorkingHours[i].MorningStart"
+                               type="time" class="form-control" />
+                        <span asp-validation-for="WorkingHours[i].MorningStart"
+                              class="text-danger"></span>
+                    </td>
+
+                    <td>
+                        <input asp-for="WorkingHours[i].MorningEnd"
+                               type="time" class="form-control" />
+                        <span asp-validation-for="WorkingHours[i].MorningEnd"
+                              class="text-danger"></span>
+                    </td>
+
+                    <td>
+                        <input asp-for="WorkingHours[i].AfternoonStart"
+                               type="time" class="form-control" />
+                        <span asp-validation-for="WorkingHours[i].AfternoonStart"
+                              class="text-danger"></span>
+                    </td>
+
+                    <td>
+                        <input asp-for="WorkingHours[i].AfternoonEnd"
+                               type="time" class="form-control" />
+                        <span asp-validation-for="WorkingHours[i].AfternoonEnd"
+                              class="text-danger"></span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

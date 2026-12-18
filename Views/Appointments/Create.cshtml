@@ -5,46 +5,43 @@
 }
 
 <h1>Randevu Oluştur</h1>
-
-<h4>Randevu Bilgileri</h4>
 <hr />
 
 <div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="All"
+                class="text-danger"></div>
 
-            <div class="form-group mb-3">
-                <label asp-for="PetId" class="control-label"></label>
-                <select asp-for="PetId" class="form-control" asp-items="ViewBag.PetId">
+            <div class="mb-3">
+                <label asp-for="PetId" class="form-label"></label>
+                <select asp-for="PetId" class="form-select"
+                        asp-items="ViewBag.PetId">
                     <option value="">Hayvan seçiniz</option>
                 </select>
-                <span asp-validation-for="PetId" class="text-danger"></span>
             </div>
 
-            <div class="form-group mb-3">
-                <label asp-for="VeterinarianId" class="control-label"></label>
-                <select asp-for="VeterinarianId" class="form-control" asp-items="ViewBag.VeterinarianId">
+            <div class="mb-3">
+                <label asp-for="VeterinarianId" class="form-label"></label>
+                <select asp-for="VeterinarianId" class="form-select"
+                        asp-items="ViewBag.VeterinarianId">
                     <option value="">Veteriner seçiniz</option>
                 </select>
-                <span asp-validation-for="VeterinarianId" class="text-danger"></span>
             </div>
 
-            <div class="form-group mb-3">
-                <label asp-for="ServiceId" class="control-label"></label>
-                <select asp-for="ServiceId" class="form-control" asp-items="ViewBag.ServiceId">
+            <div class="mb-3">
+                <label asp-for="ServiceId" class="form-label"></label>
+                <select asp-for="ServiceId" class="form-select"
+                        asp-items="ViewBag.ServiceId">
                     <option value="">Hizmet seçiniz</option>
                 </select>
-                <span asp-validation-for="ServiceId" class="text-danger"></span>
             </div>
 
-            <div class="form-group mb-3">
-                <label asp-for="AppointmentDate" class="control-label"></label>
-                <input asp-for="AppointmentDate" class="form-control" type="datetime-local" />
-                <span asp-validation-for="AppointmentDate" class="text-danger"></span>
-            </div>
+            <partial name="_TimeSlots" model="Model" />
 
-            <button type="submit" class="btn btn-primary">Randevu oluştur</button>
+            <button type="submit" class="btn btn-primary">
+                Randevu oluştur
+            </button>
         </form>
     </div>
 </div>

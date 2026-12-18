@@ -1,0 +1,47 @@
+@model IEnumerable<VeterinerKlinikTakip.Models.Clinic>
+
+@{
+    ViewData["Title"] = "Klinik Yönetimi";
+}
+
+<h1>Klinik Yönetimi</h1>
+
+@if (!Model.Any())
+{
+    <p>
+        <a asp-action="Create" class="btn btn-primary">
+            Klinik ekle
+        </a>
+    </p>
+}
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Klinik adı</th>
+            <th>Adres</th>
+            <th>Telefon</th>
+            <th>Durum</th>
+            <th>İşlemler</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var clinic in Model)
+        {
+            <tr>
+                <td>@clinic.Name</td>
+                <td>@clinic.Address</td>
+                <td>@clinic.PhoneNumber</td>
+                <td>@(clinic.IsActive ? "Aktif" : "Pasif")</td>
+                <td>
+                    <a asp-action="Edit"
+                       asp-route-id="@clinic.Id"
+                       class="btn btn-sm btn-outline-primary">
+                        Düzenle
+                    </a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

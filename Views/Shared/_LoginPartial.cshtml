@@ -46,6 +46,38 @@
                 asp-controller="Appointments"
                 asp-action="Index">Randevu yönetimi</a>
             </li>
+
+            <li class="nav-item">
+                <a class="nav-link text-dark"
+                asp-area=""
+                asp-controller="Clinics"
+                asp-action="Index">Klinik yönetimi</a>
+            </li>
+            
+        }
+
+        @if (User.IsInRole("Member") && !User.IsInRole("Admin"))
+        {
+            <li class="nav-item">
+                <a class="nav-link text-dark"
+                asp-area=""
+                asp-controller="Pets"
+                asp-action="Index">Hayvanlarım</a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link text-dark"
+                asp-area=""
+                asp-controller="Appointments"
+                asp-action="Index">Randevularım</a>
+            </li>
+
+            <li class="nav-item">
+                <a class="nav-link text-dark"
+                asp-area=""
+                asp-controller="VaccinationRecords"
+                asp-action="Index">Aşı kayıtlarım</a>
+            </li>
         }
 
         <li class="nav-item">

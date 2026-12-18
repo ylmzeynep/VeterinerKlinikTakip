@@ -42,9 +42,15 @@
                     <td>@(item.Veterinarian?.FullName ?? "Belirtilmedi")</td>
                     <td>@item.Notes</td>
                     <td>
-                        <a asp-action="Edit" asp-route-id="@item.Id">Düzenle</a> |
-                        <a asp-action="Details" asp-route-id="@item.Id">Detaylar</a> |
-                        <a asp-action="Delete" asp-route-id="@item.Id">Sil</a>
+                        <a asp-action="Details" asp-route-id="@item.Id">Detaylar</a>
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <span> | </span>
+                            <a asp-action="Edit" asp-route-id="@item.Id">Düzenle</a>
+                            <span> | </span>
+                            <a asp-action="Delete" asp-route-id="@item.Id">Sil</a>
+                        }
                     </td>
                 </tr>
             }

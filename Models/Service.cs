@@ -30,4 +30,13 @@ public class Service
 
     [Display(Name = "Aktif")]
     public bool IsActive { get; set; } = true;
+
+        [Range(1, int.MaxValue, ErrorMessage = "Klinik seçiniz.")]
+    [Display(Name = "Klinik")]
+    public int? ClinicId { get; set; }
+
+    public Clinic? Clinic { get; set; }
+
+    public ICollection<Veterinarian> Veterinarians { get; set; }
+        = new List<Veterinarian>();
 }

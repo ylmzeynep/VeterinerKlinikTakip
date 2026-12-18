@@ -1,0 +1,24 @@
+@model VeterinerKlinikTakip.ViewModels.ClinicFormViewModel
+
+@{
+    ViewData["Title"] = "Klinik Ekle";
+}
+
+<h1>Klinik Ekle</h1>
+<hr />
+
+<form asp-action="Create" method="post">
+    <partial name="_Form" model="Model" />
+
+    <button type="submit" class="btn btn-primary">
+        Kliniği kaydet
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Geri dön
+    </a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -17,7 +17,7 @@ namespace VeterinerKlinikTakip.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -158,6 +158,21 @@ namespace VeterinerKlinikTakip.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("ServiceVeterinarian", b =>
+                {
+                    b.Property<int>("ServicesId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("VeterinariansId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ServicesId", "VeterinariansId");
+
+                    b.HasIndex("VeterinariansId");
+
+                    b.ToTable("ServiceVeterinarian");
+                });
+
             modelBuilder.Entity("VeterinerKlinikTakip.Models.ApplicationUser", b =>
                 {
                     b.Property<string>("Id")
@@ -241,6 +256,9 @@ namespace VeterinerKlinikTakip.Migrations
                     b.Property<DateTime>("AppointmentDate")
                         .HasColumnType("timestamp without time zone");
 
+                    b.Property<int?>("ClinicId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Notes")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
@@ -261,6 +279,8 @@ namespace VeterinerKlinikTakip.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ClinicId");
+
                     b.HasIndex("PetId");
 
                     b.HasIndex("ServiceId");
@@ -268,6 +288,73 @@ namespace VeterinerKlinikTakip.Migrations
                     b.HasIndex("VeterinarianId");
 
                     b.ToTable("Appointments");
+                });
+
+            modelBuilder.Entity("VeterinerKlinikTakip.Models.Clinic", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Clinics");
+                });
+
+            modelBuilder.Entity("VeterinerKlinikTakip.Models.ClinicWorkingHour", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<TimeOnly?>("AfternoonEnd")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<TimeOnly?>("AfternoonStart")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<int>("ClinicId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DayOfWeek")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsClosed")
+                        .HasColumnType("boolean");
+
+                    b.Property<TimeOnly?>("MorningEnd")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<TimeOnly?>("MorningStart")
+                        .HasColumnType("time without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClinicId", "DayOfWeek")
+                        .IsUnique();
+
+                    b.ToTable("ClinicWorkingHours");
                 });
 
             modelBuilder.Entity("VeterinerKlinikTakip.Models.Pet", b =>
@@ -321,6 +408,9 @@ namespace VeterinerKlinikTakip.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("ClinicId")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Description")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
@@ -340,6 +430,8 @@ namespace VeterinerKlinikTakip.Migrations
                         .HasColumnType("numeric(10,2)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ClinicId");
 
                     b.ToTable("Services");
                 });
@@ -390,9 +482,15 @@ namespace VeterinerKlinikTakip.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("ApplicationUserId")
+                        .HasColumnType("text");
+
                     b.Property<string>("Biography")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
+
+                    b.Property<int?>("ClinicId")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Email")
                         .HasMaxLength(256)
@@ -422,7 +520,49 @@ namespace VeterinerKlinikTakip.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ApplicationUserId")
+                        .IsUnique();
+
+                    b.HasIndex("ClinicId");
+
                     b.ToTable("Veterinarians");
+                });
+
+            modelBuilder.Entity("VeterinerKlinikTakip.Models.VeterinarianWorkingHour", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<TimeOnly?>("AfternoonEnd")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<TimeOnly?>("AfternoonStart")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<int>("DayOfWeek")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsClosed")
+                        .HasColumnType("boolean");
+
+                    b.Property<TimeOnly?>("MorningEnd")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<TimeOnly?>("MorningStart")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<int>("VeterinarianId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VeterinarianId", "DayOfWeek")
+                        .IsUnique();
+
+                    b.ToTable("VeterinarianWorkingHours");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -476,8 +616,28 @@ namespace VeterinerKlinikTakip.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ServiceVeterinarian", b =>
+                {
+                    b.HasOne("VeterinerKlinikTakip.Models.Service", null)
+                        .WithMany()
+                        .HasForeignKey("ServicesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("VeterinerKlinikTakip.Models.Veterinarian", null)
+                        .WithMany()
+                        .HasForeignKey("VeterinariansId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("VeterinerKlinikTakip.Models.Appointment", b =>
                 {
+                    b.HasOne("VeterinerKlinikTakip.Models.Clinic", "Clinic")
+                        .WithMany("Appointments")
+                        .HasForeignKey("ClinicId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("VeterinerKlinikTakip.Models.Pet", "Pet")
                         .WithMany()
                         .HasForeignKey("PetId")
@@ -487,20 +647,33 @@ namespace VeterinerKlinikTakip.Migrations
                     b.HasOne("VeterinerKlinikTakip.Models.Service", "Service")
                         .WithMany()
                         .HasForeignKey("ServiceId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("VeterinerKlinikTakip.Models.Veterinarian", "Veterinarian")
                         .WithMany()
                         .HasForeignKey("VeterinarianId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Clinic");
 
                     b.Navigation("Pet");
 
                     b.Navigation("Service");
 
                     b.Navigation("Veterinarian");
+                });
+
+            modelBuilder.Entity("VeterinerKlinikTakip.Models.ClinicWorkingHour", b =>
+                {
+                    b.HasOne("VeterinerKlinikTakip.Models.Clinic", "Clinic")
+                        .WithMany("WorkingHours")
+                        .HasForeignKey("ClinicId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Clinic");
                 });
 
             modelBuilder.Entity("VeterinerKlinikTakip.Models.Pet", b =>
@@ -512,6 +685,16 @@ namespace VeterinerKlinikTakip.Migrations
                         .IsRequired();
 
                     b.Navigation("Owner");
+                });
+
+            modelBuilder.Entity("VeterinerKlinikTakip.Models.Service", b =>
+                {
+                    b.HasOne("VeterinerKlinikTakip.Models.Clinic", "Clinic")
+                        .WithMany("Services")
+                        .HasForeignKey("ClinicId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Clinic");
                 });
 
             modelBuilder.Entity("VeterinerKlinikTakip.Models.VaccinationRecord", b =>
@@ -529,6 +712,50 @@ namespace VeterinerKlinikTakip.Migrations
                     b.Navigation("Pet");
 
                     b.Navigation("Veterinarian");
+                });
+
+            modelBuilder.Entity("VeterinerKlinikTakip.Models.Veterinarian", b =>
+                {
+                    b.HasOne("VeterinerKlinikTakip.Models.ApplicationUser", "ApplicationUser")
+                        .WithOne()
+                        .HasForeignKey("VeterinerKlinikTakip.Models.Veterinarian", "ApplicationUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("VeterinerKlinikTakip.Models.Clinic", "Clinic")
+                        .WithMany("Veterinarians")
+                        .HasForeignKey("ClinicId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ApplicationUser");
+
+                    b.Navigation("Clinic");
+                });
+
+            modelBuilder.Entity("VeterinerKlinikTakip.Models.VeterinarianWorkingHour", b =>
+                {
+                    b.HasOne("VeterinerKlinikTakip.Models.Veterinarian", "Veterinarian")
+                        .WithMany("WorkingHours")
+                        .HasForeignKey("VeterinarianId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Veterinarian");
+                });
+
+            modelBuilder.Entity("VeterinerKlinikTakip.Models.Clinic", b =>
+                {
+                    b.Navigation("Appointments");
+
+                    b.Navigation("Services");
+
+                    b.Navigation("Veterinarians");
+
+                    b.Navigation("WorkingHours");
+                });
+
+            modelBuilder.Entity("VeterinerKlinikTakip.Models.Veterinarian", b =>
+                {
+                    b.Navigation("WorkingHours");
                 });
 #pragma warning restore 612, 618
         }

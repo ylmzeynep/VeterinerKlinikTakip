@@ -8,10 +8,11 @@ using Microsoft.EntityFrameworkCore;
 using VeterinerKlinikTakip.Data;
 using VeterinerKlinikTakip.Models;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 namespace VeterinerKlinikTakip.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,Member")]
     public class PetsController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -21,14 +22,16 @@ namespace VeterinerKlinikTakip.Controllers
             _context = context;
         }
 
-        // GET: Pets
+        // Admin tüm hayvanları, Member yalnızca kendi hayvanlarını görür.
         public async Task<IActionResult> Index()
         {
-            var applicationDbContext = _context.Pets.Include(p => p.Owner);
-            return View(await applicationDbContext.ToListAsync());
+            var pets = await GetAccessiblePets()
+                .Include(p => p.Owner)
+                .ToListAsync();
+
+            return View(pets);
         }
 
-        // GET: Pets/Details/5
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -36,9 +39,10 @@ namespace VeterinerKlinikTakip.Controllers
                 return NotFound();
             }
 
-            var pet = await _context.Pets
+            var pet = await GetAccessiblePets()
                 .Include(p => p.Owner)
-                .FirstOrDefaultAsync(m => m.Id == id);
+                .FirstOrDefaultAsync(p => p.Id == id);
+
             if (pet == null)
             {
                 return NotFound();
@@ -47,31 +51,51 @@ namespace VeterinerKlinikTakip.Controllers
             return View(pet);
         }
 
-        // GET: Pets/Create
         public IActionResult Create()
         {
-            ViewData["OwnerId"] = new SelectList(_context.Users, "Id", "Email");
+            if (User.IsInRole("Admin"))
+            {
+                PopulateOwnerList();
+            }
+
             return View();
         }
 
-        // POST: Pets/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Name,Species,Breed,WeightKg,DateOfBirth,Gender,OwnerId")] Pet pet)
+        public async Task<IActionResult> Create(
+            [Bind("Id,Name,Species,Breed,WeightKg,DateOfBirth,Gender,OwnerId")]
+            Pet pet)
         {
+            if (!User.IsInRole("Admin"))
+            {
+                var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+                if (string.IsNullOrWhiteSpace(currentUserId))
+                {
+                    return Challenge();
+                }
+
+                pet.OwnerId = currentUserId;
+                ModelState.Remove(nameof(Pet.OwnerId));
+            }
+
             if (ModelState.IsValid)
             {
-                _context.Add(pet);
+                _context.Pets.Add(pet);
                 await _context.SaveChangesAsync();
+
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["OwnerId"] = new SelectList(_context.Users, "Id", "Email", pet.OwnerId);
+
+            if (User.IsInRole("Admin"))
+            {
+                PopulateOwnerList(pet.OwnerId);
+            }
+
             return View(pet);
         }
 
-        // GET: Pets/Edit/5
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -79,52 +103,75 @@ namespace VeterinerKlinikTakip.Controllers
                 return NotFound();
             }
 
-            var pet = await _context.Pets.FindAsync(id);
+            var pet = await GetAccessiblePets()
+                .FirstOrDefaultAsync(p => p.Id == id);
+
             if (pet == null)
             {
                 return NotFound();
             }
-            ViewData["OwnerId"] = new SelectList(_context.Users, "Id", "Email", pet.OwnerId);
+
+            if (User.IsInRole("Admin"))
+            {
+                PopulateOwnerList(pet.OwnerId);
+            }
+
             return View(pet);
         }
 
-        // POST: Pets/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,Species,Breed,WeightKg,DateOfBirth,Gender,OwnerId")] Pet pet)
+        public async Task<IActionResult> Edit(
+            int id,
+            [Bind("Id,Name,Species,Breed,WeightKg,DateOfBirth,Gender,OwnerId")]
+            Pet submittedPet)
         {
-            if (id != pet.Id)
+            if (id != submittedPet.Id)
             {
                 return NotFound();
             }
 
+            var existingPet = await GetAccessiblePets()
+                .FirstOrDefaultAsync(p => p.Id == id);
+
+            if (existingPet == null)
+            {
+                return NotFound();
+            }
+
+            if (!User.IsInRole("Admin"))
+            {
+                // Member hayvanın sahibini değiştiremez.
+                submittedPet.OwnerId = existingPet.OwnerId;
+                ModelState.Remove(nameof(Pet.OwnerId));
+            }
+
             if (ModelState.IsValid)
             {
-                try
+                existingPet.Name = submittedPet.Name;
+                existingPet.Species = submittedPet.Species;
+                existingPet.Breed = submittedPet.Breed;
+                existingPet.WeightKg = submittedPet.WeightKg;
+                existingPet.DateOfBirth = submittedPet.DateOfBirth;
+                existingPet.Gender = submittedPet.Gender;
+
+                if (User.IsInRole("Admin"))
                 {
-                    _context.Update(pet);
-                    await _context.SaveChangesAsync();
+                    existingPet.OwnerId = submittedPet.OwnerId;
                 }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!PetExists(pet.Id))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
+
+                await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
-            ViewData["OwnerId"] = new SelectList(_context.Users, "Id", "Email", pet.OwnerId);
-            return View(pet);
+
+            if (User.IsInRole("Admin"))
+            {
+                PopulateOwnerList(submittedPet.OwnerId);
+            }
+
+            return View(submittedPet);
         }
 
-        // GET: Pets/Delete/5
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -132,9 +179,10 @@ namespace VeterinerKlinikTakip.Controllers
                 return NotFound();
             }
 
-            var pet = await _context.Pets
+            var pet = await GetAccessiblePets()
                 .Include(p => p.Owner)
-                .FirstOrDefaultAsync(m => m.Id == id);
+                .FirstOrDefaultAsync(p => p.Id == id);
+
             if (pet == null)
             {
                 return NotFound();
@@ -143,24 +191,46 @@ namespace VeterinerKlinikTakip.Controllers
             return View(pet);
         }
 
-        // POST: Pets/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var pet = await _context.Pets.FindAsync(id);
-            if (pet != null)
+            var pet = await GetAccessiblePets()
+                .FirstOrDefaultAsync(p => p.Id == id);
+
+            if (pet == null)
             {
-                _context.Pets.Remove(pet);
+                return NotFound();
             }
 
+            _context.Pets.Remove(pet);
             await _context.SaveChangesAsync();
+
             return RedirectToAction(nameof(Index));
         }
 
-        private bool PetExists(int id)
+        private IQueryable<Pet> GetAccessiblePets()
         {
-            return _context.Pets.Any(e => e.Id == id);
+            var pets = _context.Pets.AsQueryable();
+
+            if (!User.IsInRole("Admin"))
+            {
+                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                pets = pets.Where(p => p.OwnerId == userId);
+            }
+
+            return pets;
+        }
+
+        private void PopulateOwnerList(string? selectedOwnerId = null)
+        {
+            ViewData["OwnerId"] = new SelectList(
+                _context.Users
+                    .OrderBy(u => u.Email)
+                    .ToList(),
+                "Id",
+                "Email",
+                selectedOwnerId);
         }
     }
 }

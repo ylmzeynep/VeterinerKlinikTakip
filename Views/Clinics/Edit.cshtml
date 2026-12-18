@@ -1,0 +1,26 @@
+@model VeterinerKlinikTakip.ViewModels.ClinicFormViewModel
+
+@{
+    ViewData["Title"] = "Kliniği Düzenle";
+}
+
+<h1>Kliniği Düzenle</h1>
+<hr />
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+    <input type="hidden" asp-for="Id" />
+
+    <partial name="_Form" model="Model" />
+
+    <button type="submit" class="btn btn-primary">
+        Değişiklikleri kaydet
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Geri dön
+    </a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

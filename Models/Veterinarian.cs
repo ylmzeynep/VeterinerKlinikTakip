@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
 namespace VeterinerKlinikTakip.Models;
 
@@ -41,4 +42,23 @@ public class Veterinarian
 
     [Display(Name = "Aktif")]
     public bool IsActive { get; set; } = true;
+
+    [Range(1, int.MaxValue, ErrorMessage = "Klinik seçiniz.")]
+    [Display(Name = "Klinik")]
+    public int? ClinicId { get; set; }
+
+    [ValidateNever]
+    public Clinic? Clinic { get; set; }
+
+    // Veterinerin giriş hesabıyla bağlantısı
+    public string? ApplicationUserId { get; set; }
+
+    [ValidateNever]
+    public ApplicationUser? ApplicationUser { get; set; }
+
+    public ICollection<Service> Services { get; set; }
+        = new List<Service>();
+
+    public ICollection<VeterinarianWorkingHour> WorkingHours { get; set; }
+        = new List<VeterinarianWorkingHour>();
 }

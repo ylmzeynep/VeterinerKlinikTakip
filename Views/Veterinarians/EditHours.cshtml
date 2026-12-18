@@ -1,0 +1,95 @@
+@model VeterinerKlinikTakip.ViewModels.VeterinarianHoursViewModel
+
+@{
+    ViewData["Title"] = "Hekim Müsaitlik Saatleri";
+
+    var dayNames = new Dictionary<DayOfWeek, string>
+    {
+        { DayOfWeek.Monday, "Pazartesi" },
+        { DayOfWeek.Tuesday, "Salı" },
+        { DayOfWeek.Wednesday, "Çarşamba" },
+        { DayOfWeek.Thursday, "Perşembe" },
+        { DayOfWeek.Friday, "Cuma" },
+        { DayOfWeek.Saturday, "Cumartesi" },
+        { DayOfWeek.Sunday, "Pazar" }
+    };
+}
+
+<h1>Hekim Müsaitlik Saatleri</h1>
+
+<h4>@Model.VeterinarianName</h4>
+<hr />
+
+<form asp-action="EditHours"
+      asp-route-id="@Model.VeterinarianId"
+      method="post">
+
+    <input asp-for="VeterinarianId" type="hidden" />
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+            <thead>
+                <tr>
+                    <th>Gün</th>
+                    <th>Müsait değil</th>
+                    <th>Sabah başlangıç</th>
+                    <th>Sabah bitiş</th>
+                    <th>Öğleden sonra başlangıç</th>
+                    <th>Öğleden sonra bitiş</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @for (int i = 0; i < Model.WorkingHours.Count; i++)
+                {
+                    <tr>
+                        <td>
+                            @dayNames[Model.WorkingHours[i].DayOfWeek]
+                            <input type="hidden"
+                                    asp-for="WorkingHours[i].DayOfWeek" />
+                        </td>
+
+                        <td>
+                            <input asp-for="WorkingHours[i].IsClosed"
+                                    class="form-check-input" />
+                        </td>
+
+                        <td>
+                            <input asp-for="WorkingHours[i].MorningStart"
+                                    asp-format="{0:HH:mm}"
+                                    type="time" class="form-control" />
+                        </td>
+
+                        <td>
+                            <input asp-for="WorkingHours[i].MorningEnd"
+                                    asp-format="{0:HH:mm}"
+                                    type="time" class="form-control" />
+                        </td>
+
+                        <td>
+                            <input asp-for="WorkingHours[i].AfternoonStart"
+                                    asp-format="{0:HH:mm}"
+                                    type="time" class="form-control" />
+                        </td>
+
+                        <td>
+                            <input asp-for="WorkingHours[i].AfternoonEnd"
+                                    asp-format="{0:HH:mm}"
+                                    type="time" class="form-control" />
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Saatleri kaydet
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary">
+        Geri dön
+    </a>
+</form>

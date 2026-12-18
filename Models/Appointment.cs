@@ -8,6 +8,13 @@ public class Appointment
 {
     public int Id { get; set; }
 
+    [Range(1, int.MaxValue, ErrorMessage = "Klinik seçiniz.")]
+    [Display(Name = "Klinik")]
+    public int? ClinicId { get; set; }
+
+    [ValidateNever]
+    public Clinic? Clinic { get; set; }
+
     [Range(1, int.MaxValue, ErrorMessage = "Hayvan seçiniz.")]
     [Display(Name = "Hayvan")]
     public int PetId { get; set; }

@@ -1,0 +1,134 @@
+@model VeterinerKlinikTakip.Models.Appointment
+
+@{
+    var initialDate = Model.AppointmentDate.Year > 1
+        ? Model.AppointmentDate.ToString("yyyy-MM-ddTHH:mm",
+            System.Globalization.CultureInfo.InvariantCulture)
+        : "";
+}
+
+<div id="slotPicker"
+     data-url="@Url.Action("AvailableSlots", "Appointments")"
+     data-id="@Model.Id"
+     data-initial="@initialDate">
+
+    <input asp-for="AppointmentDate"
+           type="hidden" id="appointmentDateValue" />
+
+    <div class="mb-3">
+        <label for="bookingDay" class="form-label">
+            Randevu tarihi
+        </label>
+        <input type="date" id="bookingDay" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label for="bookingSlot" class="form-label">
+            Randevu saati
+        </label>
+
+        <select id="bookingSlot" class="form-select" disabled>
+            <option value="">Önce hekim, hizmet ve tarih seçiniz</option>
+        </select>
+
+        <div id="slotMessage" class="form-text"></div>
+
+        <span asp-validation-for="AppointmentDate"
+              class="text-danger"></span>
+    </div>
+</div>
+
+<script>
+(() => {
+    const picker = document.getElementById("slotPicker");
+    const day = document.getElementById("bookingDay");
+    const slot = document.getElementById("bookingSlot");
+    const hidden = document.getElementById("appointmentDateValue");
+    const message = document.getElementById("slotMessage");
+    const vet = document.getElementById("VeterinarianId");
+    const service = document.getElementById("ServiceId");
+
+    let initial = hidden.value || picker.dataset.initial || "";
+    let requestNumber = 0;
+
+    if (initial)
+        day.value = initial.substring(0, 10);
+
+    async function loadSlots() {
+        const currentRequest = ++requestNumber;
+        hidden.value = "";
+        slot.disabled = true;
+        slot.innerHTML = '<option value="">Saat seçiniz</option>';
+        message.textContent = "";
+
+        if (!day.value || !vet.value || !service.value) {
+            message.textContent =
+                "Önce hekim, hizmet ve tarih seçiniz.";
+            return;
+        }
+
+        message.textContent = "Saatler yükleniyor...";
+
+        const params = new URLSearchParams({
+            veterinarianId: vet.value,
+            serviceId: service.value,
+            date: day.value,
+            appointmentId: picker.dataset.id
+        });
+
+        try {
+            const response = await fetch(
+                picker.dataset.url + "?" + params.toString()
+            );
+
+            if (!response.ok)
+                throw new Error("Saatler alınamadı.");
+
+            const results = await response.json();
+
+            if (currentRequest !== requestNumber)
+                return;
+
+            for (const item of results) {
+                const text = item.available
+                    ? item.label
+                    : item.label + " · " + item.reason;
+
+                const option = new Option(text, item.value);
+                option.disabled = !item.available;
+                slot.add(option);
+            }
+
+            slot.disabled = !results.some(x => x.available);
+
+            if (initial && results.some(
+                x => x.value === initial && x.available)) {
+                slot.value = initial;
+                hidden.value = initial;
+            }
+
+            initial = "";
+
+            message.textContent = slot.disabled
+                ? "Bu seçim için uygun saat bulunamadı."
+                : "Dolu ve müsait olmayan saatler seçilemez.";
+        } catch {
+            if (currentRequest === requestNumber)
+                message.textContent = "Saatler yüklenemedi. Tekrar deneyiniz.";
+        }
+    }
+
+    slot.addEventListener("change", () => {
+        hidden.value = slot.value;
+    });
+
+    for (const field of [day, vet, service]) {
+        field.addEventListener("change", () => {
+            initial = "";
+            loadSlots();
+        });
+    }
+
+    loadSlots();
+})();
+</script>

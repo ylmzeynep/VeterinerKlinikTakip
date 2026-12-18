@@ -9,10 +9,11 @@ using VeterinerKlinikTakip.Data;
 using VeterinerKlinikTakip.Models;
 using Microsoft.AspNetCore.Authorization;
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Security.Claims;
 
 namespace VeterinerKlinikTakip.Controllers
 {
-    [Authorize(Roles = "Admin")]
+    [Authorize(Roles = "Admin,Member")]
     public class VaccinationRecordsController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -22,17 +23,18 @@ namespace VeterinerKlinikTakip.Controllers
             _context = context;
         }
 
-        // GET: VaccinationRecords
+        // Admin bütün kayıtları, üye yalnızca kendi hayvanlarının kayıtlarını görür.
         public async Task<IActionResult> Index()
         {
-            var records = _context.VaccinationRecords
+            var records = await GetAccessibleRecords()
                 .Include(record => record.Pet)
-                .Include(record => record.Veterinarian);
+                .Include(record => record.Veterinarian)
+                .OrderByDescending(record => record.AdministeredOn)
+                .ToListAsync();
 
-            return View(await records.ToListAsync());
+            return View(records);
         }
 
-        // GET: VaccinationRecords/Details/5
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -40,10 +42,10 @@ namespace VeterinerKlinikTakip.Controllers
                 return NotFound();
             }
 
-            var record = await _context.VaccinationRecords
-                .Include(record => record.Pet)
-                .Include(record => record.Veterinarian)
-                .FirstOrDefaultAsync(record => record.Id == id);
+            var record = await GetAccessibleRecords()
+                .Include(item => item.Pet)
+                .Include(item => item.Veterinarian)
+                .FirstOrDefaultAsync(item => item.Id == id);
 
             if (record == null)
             {
@@ -53,23 +55,42 @@ namespace VeterinerKlinikTakip.Controllers
             return View(record);
         }
 
-        // GET: VaccinationRecords/Create
+        // Admin ve üye aşı kaydı ekleyebilir.
         public IActionResult Create()
         {
             FillDropdowns();
             return View();
         }
 
-        // POST: VaccinationRecords/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
-            [Bind("Id,PetId,VaccineName,AdministeredOn,NextDueDate,VeterinarianId,Notes")]
+            [Bind("PetId,VaccineName,AdministeredOn,NextDueDate,VeterinarianId,Notes")]
             VaccinationRecord record)
         {
+            var isAdmin = User.IsInRole("Admin");
+
+            // Üye veteriner seçemez veya kayıt adına veteriner belirtemez.
+            if (!isAdmin)
+            {
+                record.VeterinarianId = null;
+                ModelState.Remove(nameof(record.VeterinarianId));
+            }
+
+            // Üyenin yalnızca kendi hayvanına kayıt eklemesine izin ver.
+            var petIsAccessible = await GetAccessiblePets()
+                .AnyAsync(pet => pet.Id == record.PetId);
+
+            if (!petIsAccessible)
+            {
+                ModelState.AddModelError(
+                    nameof(record.PetId),
+                    "Bu hayvana aşı kaydı ekleme yetkiniz yok.");
+            }
+
             if (ModelState.IsValid)
             {
-                _context.Add(record);
+                _context.VaccinationRecords.Add(record);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
@@ -78,7 +99,8 @@ namespace VeterinerKlinikTakip.Controllers
             return View(record);
         }
 
-        // GET: VaccinationRecords/Edit/5
+        // Aşı kayıtlarını düzenleme yalnızca Admin'e açık.
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -97,9 +119,9 @@ namespace VeterinerKlinikTakip.Controllers
             return View(record);
         }
 
-        // POST: VaccinationRecords/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Edit(
             int id,
             [Bind("Id,PetId,VaccineName,AdministeredOn,NextDueDate,VeterinarianId,Notes")]
@@ -134,7 +156,8 @@ namespace VeterinerKlinikTakip.Controllers
             return View(record);
         }
 
-        // GET: VaccinationRecords/Delete/5
+        // Aşı kaydını silme yalnızca Admin'e açık.
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -143,9 +166,9 @@ namespace VeterinerKlinikTakip.Controllers
             }
 
             var record = await _context.VaccinationRecords
-                .Include(record => record.Pet)
-                .Include(record => record.Veterinarian)
-                .FirstOrDefaultAsync(record => record.Id == id);
+                .Include(item => item.Pet)
+                .Include(item => item.Veterinarian)
+                .FirstOrDefaultAsync(item => item.Id == id);
 
             if (record == null)
             {
@@ -155,9 +178,9 @@ namespace VeterinerKlinikTakip.Controllers
             return View(record);
         }
 
-        // POST: VaccinationRecords/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             var record = await _context.VaccinationRecords.FindAsync(id);
@@ -171,19 +194,67 @@ namespace VeterinerKlinikTakip.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        private void FillDropdowns(int? selectedPetId = null, int? selectedVeterinarianId = null)
+        private IQueryable<Pet> GetAccessiblePets()
+        {
+            var pets = _context.Pets.AsQueryable();
+
+            if (!User.IsInRole("Admin"))
+            {
+                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+                if (string.IsNullOrWhiteSpace(userId))
+                {
+                    return pets.Where(pet => false);
+                }
+
+                pets = pets.Where(pet => pet.OwnerId == userId);
+            }
+
+            return pets;
+        }
+
+        private IQueryable<VaccinationRecord> GetAccessibleRecords()
+        {
+            var records = _context.VaccinationRecords.AsQueryable();
+
+            if (!User.IsInRole("Admin"))
+            {
+                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+                if (string.IsNullOrWhiteSpace(userId))
+                {
+                    return records.Where(record => false);
+                }
+
+                records = records.Where(record => record.Pet.OwnerId == userId);
+            }
+
+            return records;
+        }
+
+        private void FillDropdowns(
+            int? selectedPetId = null,
+            int? selectedVeterinarianId = null)
         {
             ViewData["PetId"] = new SelectList(
-                _context.Pets,
+                GetAccessiblePets()
+                    .OrderBy(pet => pet.Name)
+                    .ToList(),
                 "Id",
                 "Name",
                 selectedPetId);
 
-            ViewData["VeterinarianId"] = new SelectList(
-                _context.Veterinarians,
-                "Id",
-                "FullName",
-                selectedVeterinarianId);
+            if (User.IsInRole("Admin"))
+            {
+                ViewData["VeterinarianId"] = new SelectList(
+                    _context.Veterinarians
+                        .Where(veterinarian => veterinarian.IsActive)
+                        .OrderBy(veterinarian => veterinarian.LastName)
+                        .ToList(),
+                    "Id",
+                    "FullName",
+                    selectedVeterinarianId);
+            }
         }
 
         private bool VaccinationRecordExists(int id)
